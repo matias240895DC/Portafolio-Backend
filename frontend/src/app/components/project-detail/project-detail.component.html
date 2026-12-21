@@ -1,0 +1,195 @@
+<div class="detail-page animate">
+  <div class="container">
+    <div *ngIf="loading" class="state-box">Cargando ficha del proyecto...</div>
+
+    <div *ngIf="!loading && notFound" class="state-box">
+      <p>No encontramos ese proyecto.</p>
+      <a class="ghost-link" routerLink="/projects">Volver a la galería</a>
+    </div>
+
+    <ng-container *ngIf="!loading && project">
+      <div class="detail-nav">
+        <a class="back-btn" routerLink="/projects">← Volver a la galería</a>
+        <span class="crumb">Proyectos › {{ project.name }}</span>
+      </div>
+
+      <section class="detail-hero">
+        <div class="hero-media">
+          <img *ngIf="project.imageUrl" [src]="project.imageUrl" [alt]="'Captura de ' + project.name">
+          <div class="cover-fallback" *ngIf="!project.imageUrl">{{ project.name?.charAt(0) }}</div>
+        </div>
+
+        <div class="hero-copy">
+          <h1>{{ project.name }}</h1>
+          <p class="hero-desc">{{ project.description }}</p>
+
+          <div class="hero-tags">
+            <span class="pill">{{ category }}</span>
+            <span class="pill" [ngClass]="statusTone">{{ status }}</span>
+            <span class="tech-chip" *ngFor="let tech of stackItems.slice(0, 4)">
+              <img *ngIf="tech.icon" [src]="tech.icon" [alt]="tech.name">
+              {{ tech.name }}
+            </span>
+          </div>
+
+          <div class="hero-stats">
+            <span>★ {{ project.ranking || 0 }} valoración</span>
+            <button type="button" class="like-btn" [class.liked]="isLiked()" (click)="likeProject()">♥ {{ project.likes || 0 }} likes</button>
+          </div>
+
+          <div class="hero-actions">
+            <a class="detail-btn" *ngIf="project.deployUrl" [href]="project.deployUrl" target="_blank" rel="noopener">Ver demo</a>
+            <a class="ghost-link" *ngIf="project.githubUrl" [href]="project.githubUrl" target="_blank" rel="noopener">Repositorio</a>
+            <a class="ghost-link" *ngIf="project.swaggerUrl || project.docUrl" [href]="project.docUrl || project.swaggerUrl" target="_blank" rel="noopener">Documentación</a>
+          </div>
+        </div>
+      </section>
+
+      <nav class="detail-tabs" aria-label="Secciones del proyecto">
+        <button type="button" [class.active]="activeTab === 'summary'" (click)="setTab('summary')">Resumen</button>
+        <button type="button" [class.active]="activeTab === 'analysis'" (click)="setTab('analysis')">Análisis Técnico</button>
+        <button type="button" [class.active]="activeTab === 'stack'" (click)="setTab('stack')">Arquitectura & Stack</button>
+        <button type="button" [class.active]="activeTab === 'links'" (click)="setTab('links')">Enlaces</button>
+        <button type="button" [class.active]="activeTab === 'feedback'" (click)="setTab('feedback')">Feedback ({{ comments.length }})</button>
+      </nav>
+
+      <section class="detail-layout">
+        <div class="detail-main">
+          <div class="panel" *ngIf="activeTab === 'summary'">
+            <h2>Descripción</h2>
+            <p>{{ project.description }}</p>
+
+            <div class="impact-grid" *ngIf="project.challenge || project.solution || project.impact">
+              <article *ngIf="project.challenge">
+                <h3>{{ config?.projectLabelChallenge || 'Desafío' }}</h3>
+                <p>{{ project.challenge }}</p>
+              </article>
+              <article *ngIf="project.solution">
+                <h3>{{ config?.projectLabelSolution || 'Solución' }}</h3>
+                <p>{{ project.solution }}</p>
+              </article>
+              <article *ngIf="project.impact">
+                <h3>{{ config?.projectLabelImpact || 'Impacto' }}</h3>
+                <p>{{ project.impact }}</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="panel" *ngIf="activeTab === 'analysis'">
+            <h2>{{ config?.projectTitleAnalysis || 'Análisis técnico' }}</h2>
+            <p *ngIf="project.challenge"><strong>Desafío.</strong> {{ project.challenge }}</p>
+            <p *ngIf="project.solution"><strong>Solución.</strong> {{ project.solution }}</p>
+            <p *ngIf="project.impact"><strong>Impacto.</strong> {{ project.impact }}</p>
+            <p *ngIf="!project.challenge && !project.solution && !project.impact">Este proyecto todavía no tiene análisis publicado.</p>
+          </div>
+
+          <div class="panel" *ngIf="activeTab === 'stack'">
+            <h2>{{ config?.projectTitleStack || 'Arquitectura y Stack' }}</h2>
+            <div class="stack-groups">
+              <div *ngFor="let group of stackGroups" class="stack-group">
+                <h3>{{ group.label }}</h3>
+                <div class="tech-chip-row">
+                  <span class="tech-chip" *ngFor="let item of group.items">
+                    <img *ngIf="item.icon" [src]="item.icon" [alt]="item.name">
+                    {{ item.name }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="ghost-link arch-btn" *ngIf="project.architectureUrl" (click)="showArchitecture = true">Ver blueprint</button>
+            <div class="test-actions" *ngIf="project.showTests && project.testSuite?.length">
+              <button type="button" class="ghost-link" (click)="runTests('backend')">Correr tests backend</button>
+              <button type="button" class="ghost-link" (click)="runTests('frontend')">Correr tests frontend</button>
+            </div>
+          </div>
+
+          <div class="panel" *ngIf="activeTab === 'links'">
+            <h2>{{ config?.projectTitleLinks || 'Enlaces' }}</h2>
+            <div class="link-list">
+              <a *ngIf="project.deployUrl" [href]="project.deployUrl" target="_blank" rel="noopener">Demo / Deploy</a>
+              <a *ngIf="project.githubUrl" [href]="project.githubUrl" target="_blank" rel="noopener">Repositorio</a>
+              <a *ngIf="project.swaggerUrl" [href]="project.swaggerUrl" target="_blank" rel="noopener">API / Swagger</a>
+              <a *ngIf="project.docUrl" [href]="project.docUrl" target="_blank" rel="noopener">Documentación</a>
+            </div>
+          </div>
+
+          <div class="panel" *ngIf="activeTab === 'feedback'">
+            <h2>Feedback de expertos</h2>
+            <p class="muted-copy">Las valoraciones del proyecto y estos comentarios son independientes.</p>
+
+            <form class="comment-form" (ngSubmit)="addComment()">
+              <input type="text" name="name" [(ngModel)]="newComment.name" placeholder="Tu nombre" maxlength="40" required>
+              <textarea name="content" [(ngModel)]="newComment.content" placeholder="Escribí tu comentario..." rows="3" maxlength="500" required></textarea>
+              <button type="submit" class="detail-btn" [disabled]="submittingComment">
+                {{ submittingComment ? 'Publicando...' : 'Publicar comentario' }}
+              </button>
+            </form>
+
+            <p *ngIf="commentsLoading" class="muted-copy">Cargando comentarios...</p>
+            <div class="comment-list" *ngIf="!commentsLoading">
+              <article *ngFor="let c of comments" class="comment-item">
+                <header>
+                  <strong>{{ c.name }}</strong>
+                  <span>{{ c.createdAt | date:'short' }}</span>
+                </header>
+                <p>{{ c.content }}</p>
+              </article>
+              <p *ngIf="comments.length === 0" class="muted-copy">Todavía no hay comentarios.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="detail-side">
+          <h3>Tecnologías (Stack)</h3>
+          <div class="stack-logo-grid" *ngIf="stackItems.length">
+            <span class="stack-logo-chip" *ngFor="let tech of stackItems" [title]="tech.name">
+              <img *ngIf="tech.icon" [src]="tech.icon" [alt]="tech.name">
+              <span>{{ tech.name }}</span>
+            </span>
+          </div>
+          <div class="tech-chip-row extra-langs" *ngIf="extraLanguages.length">
+            <span class="tech-chip" *ngFor="let lang of extraLanguages">{{ lang.name }}</span>
+          </div>
+
+          <dl>
+            <div>
+              <dt>Publicado</dt>
+              <dd>{{ publishedAt || 'Sin fecha' }}</dd>
+            </div>
+            <div class="meta-row">
+              <div>
+                <dt>Categoría</dt>
+                <dd>{{ category }}</dd>
+              </div>
+              <div>
+                <dt>Estado</dt>
+                <dd [ngClass]="statusTone">{{ status }}</dd>
+              </div>
+            </div>
+          </dl>
+        </aside>
+      </section>
+    </ng-container>
+  </div>
+</div>
+
+<app-test-runner-modal
+  *ngIf="showTestRunner"
+  [projectName]="project?.name"
+  [projectId]="project?._id"
+  [testTarget]="testTarget"
+  [tests]="project?.testSuite"
+  (close)="showTestRunner = false">
+</app-test-runner-modal>
+
+<div class="modal-overlay architecture-lightbox" *ngIf="showArchitecture" (click)="showArchitecture = false">
+  <div class="lightbox-content glass animate" (click)="$event.stopPropagation()">
+    <header class="lightbox-header">
+      <h3>Diseño de Arquitectura: <span>{{ project?.name }}</span></h3>
+      <button class="close-btn" type="button" (click)="showArchitecture = false">×</button>
+    </header>
+    <div class="diagram-viewer">
+      <img [src]="project?.architectureUrl" alt="Diagrama de arquitectura">
+    </div>
+  </div>
+</div>

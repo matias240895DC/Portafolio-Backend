@@ -1,210 +1,46 @@
-<div class="grid">
-  <div *ngFor="let p of paginatedProjects; let i = index" class="glass project-card animate">
-    <div class="holographic-grid"></div>
-    <div class="card-meta-label">ID: {{ 'POS-' + (i + 1 + (currentPage - 1) * pageSize).toString().padStart(2, '0') }} // REG_0{{i + 1 + (currentPage - 1) * pageSize}}</div>
-    <div class="system-status-indicator">
-      <span class="status-dot pulsed"></span>
-      [SYST: ONLINE]
+<div class="project-grid">
+  <article *ngFor="let p of paginatedProjects; let i = index" class="project-card animate" [style.animation-delay.ms]="i * 60">
+    <div class="card-cover">
+      <img *ngIf="p.imageUrl" [src]="p.imageUrl" [alt]="'Portada de ' + p.name">
+      <div class="cover-fallback" *ngIf="!p.imageUrl">{{ p.name?.charAt(0) || 'P' }}</div>
+      <span class="card-id">ID: POS-{{ (i + 1 + (currentPage - 1) * pageSize).toString().padStart(2, '0') }}</span>
     </div>
-    <div class="project-img-container" *ngIf="p.imageUrl">
-      <div class="img-top-overlay"></div>
-      <img [src]="p.imageUrl" [alt]="p.name">
-    </div>
-    <div class="project-info">
-      <div class="project-header">
-        <div class="rank">⭐ {{ p.ranking }}</div>
-        <div class="likes" (click)="likeProject(p)">
-          <span class="icon">❤️</span> {{ p.likes || 0 }}
-        </div>
+
+    <div class="card-body">
+      <div class="card-kicker">
+        <span class="category-pill">{{ categoryOf(p) }}</span>
+        <span class="status-badge" [ngClass]="statusClassOf(p)">{{ statusOf(p) }}</span>
+        <span class="card-date" *ngIf="dateOf(p)">{{ dateOf(p) }}</span>
       </div>
+
       <h3>{{ p.name }}</h3>
-      <p class="project-desc">{{ p.description }}</p>
+      <p class="card-desc">{{ p.description }}</p>
 
-      <!-- New: Category Dashboard Switcher -->
-      <div class="project-dashboard">
-
-        <!-- Dashboard Navigation -->
-        <nav class="dashboard-nav">
-          <button type="button" class="nav-item" [class.active]="getActiveCategory(p._id) === 'analysis'"
-            (click)="setActiveCategory(p._id, 'analysis')" *ngIf="p.challenge || p.solution || p.impact">
-            <span class="icon">📋</span>
-            <span class="nav-label">{{ config?.projectTitleAnalysis || 'Análisis' }}</span>
-            <span class="nav-arrow">›</span>
-          </button>
-
-          <button type="button" class="nav-item" [class.active]="getActiveCategory(p._id) === 'stack'"
-            (click)="setActiveCategory(p._id, 'stack')"
-            *ngIf="(p.stacks && p.stacks.length > 0) || (p.languages && p.languages.length > 0)">
-            <span class="icon">🛠️</span>
-            <span class="nav-label">{{ config?.projectTitleStack || 'Stack' }}</span>
-            <span class="nav-arrow">›</span>
-          </button>
-
-          <button type="button" class="nav-item" [class.active]="getActiveCategory(p._id) === 'links'"
-            (click)="setActiveCategory(p._id, 'links')" *ngIf="p.deployUrl || p.githubUrl || p.swaggerUrl">
-            <span class="icon">🔗</span>
-            <span class="nav-label">{{ config?.projectTitleLinks || 'Enlaces' }}</span>
-            <span class="nav-arrow">›</span>
-          </button>
-
-          <button type="button" class="nav-item" [class.active]="getActiveCategory(p._id) === 'actions'"
-            (click)="setActiveCategory(p._id, 'actions')"
-            *ngIf="p.architectureUrl || (p.showTests && p.testSuite && p.testSuite.length > 0)">
-            <span class="icon">⚡</span>
-            <span class="nav-label">{{ config?.projectTitleActions || 'Control' }}</span>
-            <span class="nav-arrow">›</span>
-          </button>
-        </nav>
-
-        <!-- Dynamic Dashboard Content Area -->
-        <div class="dashboard-content-wrapper animate-fade">
-
-          <!-- Category: Technical Analysis -->
-          <div class="content-panel" *ngIf="getActiveCategory(p._id) === 'analysis'">
-            <div class="achievement-tabs" *ngIf="p.challenge || p.solution || p.impact">
-              <button class="tab-btn" [class.active]="isSectionActive(p._id, 'challenge')" *ngIf="p.challenge"
-                (click)="toggleSection(p._id, 'challenge')">
-                🚨 {{ config?.projectLabelChallenge || 'Desafío' }}
-                <span class="tab-arrow" [class.active]="isSectionActive(p._id, 'challenge')">›</span>
-              </button>
-              <button class="tab-btn" [class.active]="isSectionActive(p._id, 'solution')" *ngIf="p.solution"
-                (click)="toggleSection(p._id, 'solution')">
-                💡 {{ config?.projectLabelSolution || 'Solución' }}
-                <span class="tab-arrow" [class.active]="isSectionActive(p._id, 'solution')">›</span>
-              </button>
-              <button class="tab-btn" [class.active]="isSectionActive(p._id, 'impact')" *ngIf="p.impact"
-                (click)="toggleSection(p._id, 'impact')">
-                📈 {{ config?.projectLabelImpact || 'Impacto' }}
-                <span class="tab-arrow" [class.active]="isSectionActive(p._id, 'impact')">›</span>
-              </button>
-            </div>
-
-            <div class="technical-achievements-container" *ngIf="expandedSectionPerProject[p._id]">
-              <div class="achievement-item animate-fade" *ngIf="isSectionActive(p._id, 'challenge')">
-                <p>{{ p.challenge }}</p>
-              </div>
-              <div class="achievement-item animate-fade" *ngIf="isSectionActive(p._id, 'solution')">
-                <p>{{ p.solution }}</p>
-              </div>
-              <div class="achievement-item animate-fade" *ngIf="isSectionActive(p._id, 'impact')">
-                <p>{{ p.impact }}</p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Category: Stack & Architecture -->
-          <div class="content-panel" *ngIf="getActiveCategory(p._id) === 'stack'">
-            <div class="tag-group">
-              <div class="stacks" *ngIf="p.stacks && p.stacks.length > 0">
-                <span *ngFor="let st of p.stacks" class="stack-tag">{{ st.name }}</span>
-              </div>
-              <div class="languages" *ngIf="p.languages && p.languages.length > 0">
-                <span *ngFor="let lang of p.languages" class="lang-tag">{{ lang }}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Category: Links -->
-          <div class="content-panel" *ngIf="getActiveCategory(p._id) === 'links'">
-            <div class="project-links">
-              <a [href]="p.deployUrl" target="_blank" *ngIf="p.deployUrl" class="link-icon premium-link">🚀
-                PROD_DEPLOY</a>
-              <a [href]="p.githubUrl" target="_blank" *ngIf="p.githubUrl" class="link-icon premium-link">📦
-                REPOSITORY</a>
-              <a [href]="p.swaggerUrl" target="_blank" *ngIf="p.swaggerUrl" class="link-icon premium-link">📜
-                API_DOCS</a>
-            </div>
-          </div>
-
-          <!-- Category: Actions -->
-          <div class="content-panel" *ngIf="getActiveCategory(p._id) === 'actions'">
-            <div class="panel-header-mini">
-              <span class="label">MODULE: CONTROL_CENTER</span>
-              <span class="status">[READY]</span>
-            </div>
-            <div class="project-actions">
-              <button class="action-btn-premium blueprint" *ngIf="p.architectureUrl" (click)="viewArchitecture(p)"
-                title="Ver Arquitectura">
-                📐 Blueprint
-              </button>
-              <button class="action-btn-premium tests" *ngIf="p.showTests && p.testSuite && p.testSuite.length > 0"
-                (click)="runTests(p, 'backend')">
-                ⚙️ BACK_TEST
-              </button>
-              <button class="action-btn-premium tests" *ngIf="p.showTests && p.testSuite && p.testSuite.length > 0"
-                (click)="runTests(p, 'frontend')">
-                🖥️ FRONT_TEST
-              </button>
-
-              <div class="system-ready-indicator"
-                *ngIf="!p.architectureUrl && (!p.showTests || !p.testSuite || p.testSuite.length === 0)">
-                <span class="code-font">> COMMAND_AND_CONTROL_STANDBY</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
+      <div class="tech-row" *ngIf="techsOf(p).length">
+        <span *ngFor="let tech of techsOf(p)" class="tech-chip" [title]="tech.name">
+          <img *ngIf="tech.icon" [src]="tech.icon" [alt]="tech.name">
+          {{ tech.name }}
+        </span>
       </div>
 
-      <div class="card-footer-actions">
-        <button class="comments-toggle-btn" (click)="toggleComments(p._id)"
-          [class.active]="activeProjectComments === p._id">
-          <span class="icon">💬</span>
-          <span class="btn-text">{{ activeProjectComments === p._id ? 'Ocultar Feedback' : 'Ver Feedback de Expertos' }}</span>
-          <span class="nav-arrow">›</span>
-          <span class="count" *ngIf="p.commentsCount > 0">{{ p.commentsCount }}</span>
+      <div class="card-meta">
+        <span class="meta-item" title="Valoración">★ {{ p.ranking || 0 }}</span>
+        <button type="button" class="meta-item like-btn" [class.liked]="isLiked(p)" (click)="likeProject(p, $event)" [attr.aria-label]="'Dar like a ' + p.name">
+          ♥ {{ p.likes || 0 }}
         </button>
       </div>
 
-      <!-- Comments Section -->
-      <div class="comments-section animate" *ngIf="activeProjectComments === p._id">
-        <div class="comments-list">
-          <div *ngFor="let c of comments" class="comment-item">
-            <header><strong>{{ c.name }}</strong> <span>{{ c.createdAt | date:'short' }}</span></header>
-            <p>{{ c.content }}</p>
-          </div>
-          <p *ngIf="comments.length === 0" class="no-comments">Sé el primero en comentar...</p>
-        </div>
-
-        <form (submit)="addComment(p._id)" class="comment-form">
-          <input type="text" [(ngModel)]="newComment.name" name="name" placeholder="Tu nombre" required>
-          <textarea [(ngModel)]="newComment.content" name="content" placeholder="Escribe un comentario..." rows="2"
-            required></textarea>
-          <button type="submit" class="glow-btn sm">Publicar</button>
-        </form>
+      <div class="card-actions">
+        <a class="detail-btn" [routerLink]="['/projects', p._id]">Detalle</a>
+        <a class="ghost-link" *ngIf="p.deployUrl" [href]="p.deployUrl" target="_blank" rel="noopener">Ver demo</a>
+        <a class="ghost-link" *ngIf="p.githubUrl" [href]="p.githubUrl" target="_blank" rel="noopener">Repositorio</a>
       </div>
     </div>
-  </div>
+  </article>
 </div>
 
-<!-- Console Pagination Projects -->
-<div class="console-pagination" *ngIf="projects.length > 0">
-    <button class="console-pag-btn" (click)="prevPage()" [disabled]="currentPage === 1">
-        PREV
-    </button>
-    <div class="console-pag-info">PAGE <span>{{ currentPage }}</span> / {{ totalPages }}</div>
-    <button class="console-pag-btn" (click)="nextPage()" [disabled]="currentPage === totalPages">
-        NEXT
-    </button>
-</div>
-
-<!-- High-End Feature Modals -->
-<app-test-runner-modal *ngIf="showTestRunner" [projectName]="selectedProject?.name" [projectId]="selectedProject?._id"
-  [testTarget]="testTarget" [tests]="selectedProject?.testSuite" (close)="showTestRunner = false">
-</app-test-runner-modal>
-
-<!-- Architecture Lightbox -->
-<div class="modal-overlay architecture-lightbox" *ngIf="showArchitecture" (click)="showArchitecture = false">
-  <div class="lightbox-content glass animate" (click)="$event.stopPropagation()">
-    <header class="lightbox-header">
-      <h3>Diseño de Arquitectura: <span>{{ selectedProject?.name }}</span></h3>
-      <button class="close-btn" (click)="showArchitecture = false">×</button>
-    </header>
-    <div class="diagram-viewer">
-      <img [src]="selectedProject?.architectureUrl" alt="Architecture Diagram">
-    </div>
-    <div class="lightbox-footer">
-      <p>Esquema técnico de la infraestructura y flujo de datos.</p>
-    </div>
-  </div>
+<div class="console-pagination" *ngIf="showPagination && projects.length > pageSize">
+  <button class="console-pag-btn" type="button" (click)="prevPage()" [disabled]="currentPage === 1">PREV</button>
+  <div class="console-pag-info">PAGE <span>{{ currentPage }}</span> / {{ totalPages }}</div>
+  <button class="console-pag-btn" type="button" (click)="nextPage()" [disabled]="currentPage === totalPages">NEXT</button>
 </div>

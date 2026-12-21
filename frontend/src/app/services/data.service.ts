@@ -21,6 +21,7 @@ export class DataService {
 
   // Projects
   getProjects() { return this.http.get<any[]>(`${this.apiUrl}/projects`); }
+  getProject(id: string) { return this.http.get<any>(`${this.apiUrl}/projects/${id}`); }
   createProject(data: any) { return this.http.post<any>(`${this.apiUrl}/projects`, data, { headers: this.getHeaders() }); }
   updateProject(id: string, data: any) { return this.http.patch<any>(`${this.apiUrl}/projects/${id}`, data, { headers: this.getHeaders() }); }
   deleteProject(id: string) { return this.http.delete<any>(`${this.apiUrl}/projects/${id}`, { headers: this.getHeaders() }); }

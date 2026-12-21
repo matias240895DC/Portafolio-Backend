@@ -1092,7 +1092,7 @@ body.light-mode .tech-pill {
     width: 100%;
     margin-top: 30px;
     display: flex;
-    justify-content: center;
+    justify-content: flex-start;
 }
 
 .project-grid-console app-project-list {

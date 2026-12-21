@@ -4,6 +4,7 @@ import { LoginComponent } from './components/login/login.component';
 import { AdminDashboardComponent } from './components/admin-dashboard/admin-dashboard.component';
 import { ContactComponent } from './components/contact/contact.component';
 import { ProjectGalleryComponent } from './components/project-gallery/project-gallery.component';
+import { ProjectDetailComponent } from './components/project-detail/project-detail.component';
 import { FeedbackComponent } from './components/feedback/feedback.component';
 import { AuthGuard } from './guards/auth.guard';
 
@@ -23,6 +24,7 @@ import { AdminIconsComponent } from './components/admin-icons/admin-icons.compon
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'projects', component: ProjectGalleryComponent },
+  { path: 'projects/:id', component: ProjectDetailComponent },
   { path: 'contact', component: ContactComponent },
   { path: 'feedback', component: FeedbackComponent },
   { path: 'login', component: LoginComponent },

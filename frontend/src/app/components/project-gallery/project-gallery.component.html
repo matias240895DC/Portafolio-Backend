@@ -1,7 +1,49 @@
 <div class="gallery-container animate">
   <div class="container">
-    <div class="section-header">
-      <h1 class="gallery-title">Galería de <span>Proyectos</span></h1>
+    <header class="gallery-header">
+      <p class="gallery-kicker">Project Hub</p>
+      <h1>Galería de <span>Proyectos</span></h1>
+      <p class="gallery-lead">Explorá desarrollos, casos de estudio y experimentos técnicos.</p>
+    </header>
+
+    <div class="gallery-toolbar" *ngIf="!loading && projects.length > 0">
+      <label class="search-box">
+        <span>Buscar</span>
+        <input type="search" [(ngModel)]="searchTerm" placeholder="Buscar proyectos...">
+      </label>
+
+      <label>
+        <span>Categoría</span>
+        <select [(ngModel)]="categoryFilter">
+          <option value="all">Todas</option>
+          <option *ngFor="let item of categories" [value]="item">{{ item }}</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Tecnología</span>
+        <select [(ngModel)]="techFilter">
+          <option value="all">Todas</option>
+          <option *ngFor="let item of technologies" [value]="item">{{ item }}</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Estado</span>
+        <select [(ngModel)]="statusFilter">
+          <option value="all">Todos</option>
+          <option *ngFor="let item of statuses" [value]="item">{{ item }}</option>
+        </select>
+      </label>
+
+      <label>
+        <span>Ordenar</span>
+        <select [(ngModel)]="sortMode">
+          <option value="recent">Recientes</option>
+          <option value="popular">Popularidad</option>
+          <option value="ranking">Valoración</option>
+        </select>
+      </label>
     </div>
 
     <div *ngIf="loading" class="loader-container">
@@ -14,8 +56,12 @@
       <button class="glow-btn" routerLink="/">Volver al Inicio</button>
     </div>
 
-    <div class="project-grid" *ngIf="!loading && projects.length > 0">
-      <app-project-list [projects]="projects"></app-project-list>
+    <div *ngIf="!loading && projects.length > 0 && filteredProjects.length === 0" class="no-projects">
+      <p>No hay proyectos que coincidan con esos filtros.</p>
+    </div>
+
+    <div class="project-grid-wrap" *ngIf="!loading && filteredProjects.length > 0">
+      <app-project-list [projects]="filteredProjects"></app-project-list>
     </div>
   </div>
 </div>
