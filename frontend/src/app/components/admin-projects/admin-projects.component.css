@@ -63,12 +63,3 @@
 }
 
 /* Modal style removed. Using global classes from styles.css */
-
-.modal-content::-webkit-scrollbar {
-  width: 6px;
-}
-
-.modal-content::-webkit-scrollbar-thumb {
-  background: var(--glass-stroke);
-  border-radius: 10px;
-}

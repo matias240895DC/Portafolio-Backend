@@ -13,6 +13,7 @@ import { ContactModule } from './contact/contact.module';
 import { UploadModule } from './upload/upload.module';
 import { IconsModule } from './icons/icons.module';
 import { AppConfigModule } from './config/config.module';
+import { DeployModule } from './deploy/deploy.module';
 
 
 @Module({
@@ -39,6 +40,7 @@ import { AppConfigModule } from './config/config.module';
     UploadModule,
     IconsModule,
     AppConfigModule,
+    DeployModule,
   ],
 
   controllers: [AppController],

@@ -40,6 +40,26 @@ export class Project extends Document {
   @Prop({ required: true })
   deployUrl: string;
 
+  @ApiProperty({ required: false })
+  @Prop({ default: '' })
+  deployRepoPath: string;
+
+  @ApiProperty({ required: false })
+  @Prop({ default: '' })
+  deployBackendRepoPath: string;
+
+  @ApiProperty({ required: false })
+  @Prop({ default: '' })
+  deployFrontendRepoPath: string;
+
+  @ApiProperty({ required: false })
+  @Prop({ default: '' })
+  deployWebPath: string;
+
+  @ApiProperty({ required: false, enum: ['backend', 'frontend'] })
+  @Prop({ default: '' })
+  deployType: string;
+
   @ApiProperty()
   @Prop({ default: 0 })
   likes: number;

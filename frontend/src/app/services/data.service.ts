@@ -21,7 +21,9 @@ export class DataService {
 
   // Projects
   getProjects() { return this.http.get<any[]>(`${this.apiUrl}/projects`); }
+  getAdminProjects() { return this.http.get<any[]>(`${this.apiUrl}/projects/admin/list`, { headers: this.getHeaders() }); }
   getProject(id: string) { return this.http.get<any>(`${this.apiUrl}/projects/${id}`); }
+  getAdminProject(id: string) { return this.http.get<any>(`${this.apiUrl}/projects/admin/${id}`, { headers: this.getHeaders() }); }
   createProject(data: any) { return this.http.post<any>(`${this.apiUrl}/projects`, data, { headers: this.getHeaders() }); }
   updateProject(id: string, data: any) { return this.http.patch<any>(`${this.apiUrl}/projects/${id}`, data, { headers: this.getHeaders() }); }
   deleteProject(id: string) { return this.http.delete<any>(`${this.apiUrl}/projects/${id}`, { headers: this.getHeaders() }); }
@@ -78,5 +80,18 @@ export class DataService {
   // Config
   getConfig() { return this.http.get<any>(`${this.apiUrl}/config`); }
   updateConfig(data: any) { return this.http.patch<any>(`${this.apiUrl}/config`, data, { headers: this.getHeaders() }); }
+
+  // Deploy (admin)
+  getDeployStatus() {
+    return this.http.get<any>(`${this.apiUrl}/deploy/status`, { headers: this.getHeaders() });
+  }
+
+  startDeploy(projectId: string) {
+    return this.http.post<any>(`${this.apiUrl}/deploy/${projectId}`, {}, { headers: this.getHeaders() });
+  }
+
+  getDeployLogs(id: string) {
+    return this.http.get<any>(`${this.apiUrl}/deploy/${id}/logs`, { headers: this.getHeaders() });
+  }
 }
 

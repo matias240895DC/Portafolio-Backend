@@ -3,6 +3,7 @@
   <button type="button" class="tab-btn" [class.active]="activeTab === 'tech-stack'" (click)="setTab('tech-stack')">Tecnologías (Stack)</button>
   <button type="button" class="tab-btn" [class.active]="activeTab === 'case-study'" (click)="setTab('case-study')">Caso de Éxito (Senior)</button>
   <button type="button" class="tab-btn" [class.active]="activeTab === 'cicd'" (click)="setTab('cicd')">CI/CD & Secretos</button>
+  <button type="button" class="tab-btn" [class.active]="activeTab === 'deploy'" (click)="setTab('deploy')">Actualizar</button>
 </div>
 
 <form [formGroup]="projectForm" (ngSubmit)="onSubmit()" class="admin-form">
@@ -60,7 +61,7 @@
 
     <div class="form-group">
       <label>Resumen / Descripción</label>
-      <textarea formControlName="description" rows="2" placeholder="Breve descripción..."></textarea>
+      <textarea formControlName="description" rows="6" placeholder="Breve descripción..."></textarea>
     </div>
   </div>
 
@@ -151,8 +152,54 @@
     </div>
   </div>
 
+  <!-- DEPLOY / ACTUALIZAR TAB -->
+  <div class="tab-content deploy-tab" *ngIf="activeTab === 'deploy'">
+    <p class="deploy-intro">
+      <span class="deploy-status" [class.ok]="deployStatus?.enabled">{{ deployStatus?.enabled ? 'Listo' : 'No configurado' }}</span>
+      Elegí el tipo de este proyecto. Backend y Frontend usan comandos distintos. Guardá y después dale OK.
+    </p>
+
+    <div class="form-group deploy-type">
+      <label>Tipo de este proyecto</label>
+      <select [ngModel]="deployType" [ngModelOptions]="{standalone: true}" [disabled]="deployRunning" (ngModelChange)="setDeployType($event)">
+        <option value="">Elegí Backend o Frontend</option>
+        <option value="backend">Backend</option>
+        <option value="frontend">Frontend</option>
+      </select>
+    </div>
+
+    <div class="grid-2 deploy-paths">
+      <div class="form-group">
+        <label>Ruta del repo (VPS)</label>
+        <input type="text" formControlName="deployRepoPath" [placeholder]="deployType === 'frontend' ? '/root/apps/Portafolio-Frontend' : '/root/apps/Portafolio-Backend'" spellcheck="false">
+      </div>
+      <div class="form-group" *ngIf="deployType === 'frontend'">
+        <label>Ruta web (nginx)</label>
+        <input type="text" formControlName="deployWebPath" placeholder="/var/www/portafolio" spellcheck="false">
+      </div>
+    </div>
+
+    <div class="deploy-actions">
+      <button type="button" class="glow-btn sm" [disabled]="!canStartDeploy" (click)="startDeploy()">
+        {{ deployRunning ? 'Ejecutando...' : 'OK · Actualizar todo' }}
+      </button>
+    </div>
+
+    <p class="deploy-run-status" *ngIf="deployRunLabel">{{ deployRunLabel }}</p>
+
+    <div class="deploy-commands">
+      <p class="deploy-label">Comandos de este proyecto</p>
+      <pre class="deploy-pre">{{ deployCommandsPreview }}</pre>
+    </div>
+
+    <div class="deploy-console" *ngIf="deployLogText">
+      <p class="deploy-label">Último deploy</p>
+      <pre class="deploy-log">{{ deployLogText }}</pre>
+    </div>
+  </div>
+
   <div class="form-actions side-by-side">
-    <button type="button" class="ghost-btn sm" (click)="onClose()">Cancelar</button>
+    <button type="button" class="ghost-btn sm" (click)="onClose()">{{ activeTab === 'deploy' ? 'Cerrar' : 'Cancelar' }}</button>
     <button type="submit" class="glow-btn sm">Guardar Proyecto</button>
   </div>
 </form>

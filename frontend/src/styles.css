@@ -278,6 +278,12 @@ button:active,
   animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+.modal-content.project-form-modal {
+  max-width: 980px;
+  width: min(96vw, 980px);
+  max-height: 88vh;
+}
+
 .modal-content::-webkit-scrollbar {
   width: 6px;
 }
@@ -285,6 +291,22 @@ button:active,
 .modal-content::-webkit-scrollbar-thumb {
   background: var(--glass-stroke);
   border-radius: 10px;
+}
+
+.modal-content::-webkit-scrollbar-button,
+.modal-content::-webkit-scrollbar-button:vertical:start:decrement,
+.modal-content::-webkit-scrollbar-button:vertical:start:increment,
+.modal-content::-webkit-scrollbar-button:vertical:end:decrement,
+.modal-content::-webkit-scrollbar-button:vertical:end:increment,
+.modal-content::-webkit-scrollbar-button:single-button,
+.modal-content::-webkit-scrollbar-button:double-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+  border: none;
 }
 
 @keyframes fadeInOverlay {

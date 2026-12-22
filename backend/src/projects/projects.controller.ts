@@ -35,6 +35,22 @@ export class ProjectsController {
     return this.projectsService.findAllComments();
   }
 
+  @Get('admin/list')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get all projects for admin, including deploy paths' })
+  findAllForAdmin() {
+    return this.projectsService.findAllForAdmin();
+  }
+
+  @Get('admin/:id')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get one project for admin, including deploy paths' })
+  findOneForAdmin(@Param('id') id: string) {
+    return this.projectsService.findOne(id, true);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a project by ID' })
   findOne(@Param('id') id: string) {

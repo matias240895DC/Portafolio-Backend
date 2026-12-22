@@ -4,6 +4,7 @@ import { Model } from 'mongoose';
 import { Project } from './entities/project.schema';
 import { Comment } from './entities/comment.schema';
 import { encrypt, decrypt } from '../utils/encryption.util';
+import { validateProjectDeployPaths } from '../deploy/deploy-paths';
 
 @Injectable()
 export class ProjectsService {
@@ -33,10 +34,53 @@ export class ProjectsService {
     }
   }
 
+  private applyDeployPaths(data: any, required: boolean) {
+    const hasDeployData =
+      data.deployType ||
+      data.deployRepoPath ||
+      data.deployWebPath ||
+      data.deployBackendRepoPath ||
+      data.deployFrontendRepoPath;
+    if (!hasDeployData && !required) return;
+
+    const type = data.deployType === 'frontend' ? 'frontend' : data.deployType === 'backend' ? 'backend' : '';
+    if (!type && (data.deployRepoPath || data.deployBackendRepoPath || data.deployFrontendRepoPath || data.deployWebPath)) {
+      validateProjectDeployPaths(data.deployType, data.deployRepoPath, data.deployWebPath, true);
+    }
+    const legacyRepo = (data.deployRepoPath || '').trim();
+    const backendRepo = (data.deployBackendRepoPath ?? (type === 'backend' ? legacyRepo : '')).trim();
+    const frontendRepo = (data.deployFrontendRepoPath ?? (type === 'frontend' ? legacyRepo : '')).trim();
+    const webPath = (data.deployWebPath || '').trim();
+
+    const backend = validateProjectDeployPaths('backend', backendRepo, '', type === 'backend' && required);
+    const frontend = validateProjectDeployPaths(
+      'frontend',
+      frontendRepo,
+      webPath,
+      type === 'frontend' && required
+    );
+
+    data.deployType = type;
+    data.deployBackendRepoPath = backend.repoPath;
+    data.deployFrontendRepoPath = frontend.repoPath;
+    data.deployWebPath = frontend.webPath;
+    data.deployRepoPath = type === 'frontend' ? frontend.repoPath : backend.repoPath;
+  }
+
+  private hideDeployPaths(project: any) {
+    delete project.deployRepoPath;
+    delete project.deployBackendRepoPath;
+    delete project.deployFrontendRepoPath;
+    delete project.deployWebPath;
+    delete project.deployType;
+    return project;
+  }
+
   async create(createProjectDto: any) {
     if (createProjectDto.envVariables) {
       createProjectDto.envVariables = encrypt(createProjectDto.envVariables);
     }
+    this.applyDeployPaths(createProjectDto, false);
     await this.checkUniqueness(createProjectDto);
     const createdProject = new this.projectModel(createProjectDto);
     return createdProject.save();
@@ -44,7 +88,20 @@ export class ProjectsService {
 
   async findAll() {
     // Public findAll should NOT return envVariables
-    return this.projectModel.find().select('-envVariables').populate('stacks').exec();
+    const projects = await this.projectModel
+      .find()
+      .select('-envVariables -deployRepoPath -deployBackendRepoPath -deployFrontendRepoPath -deployWebPath -deployType')
+      .populate('stacks')
+      .exec();
+    return projects;
+  }
+
+  async findAllForAdmin() {
+    return this.projectModel
+      .find()
+      .select('-envVariables')
+      .populate('stacks')
+      .exec();
   }
 
   async findOne(id: string, isForAdmin: boolean = false) {
@@ -56,8 +113,9 @@ export class ProjectsService {
     
     if (isForAdmin && projectObj.envVariables) {
       projectObj.envVariables = decrypt(projectObj.envVariables);
-    } else if (!isForAdmin) {
+    } else     if (!isForAdmin) {
       delete projectObj.envVariables; // Never leak secret to public
+      this.hideDeployPaths(projectObj);
     }
     
     return projectObj;
@@ -66,6 +124,15 @@ export class ProjectsService {
   async update(id: string, updateProjectDto: any) {
     if (updateProjectDto.envVariables) {
       updateProjectDto.envVariables = encrypt(updateProjectDto.envVariables);
+    }
+    if (
+      updateProjectDto.deployType !== undefined ||
+      updateProjectDto.deployRepoPath !== undefined ||
+      updateProjectDto.deployBackendRepoPath !== undefined ||
+      updateProjectDto.deployFrontendRepoPath !== undefined ||
+      updateProjectDto.deployWebPath !== undefined
+    ) {
+      this.applyDeployPaths(updateProjectDto, false);
     }
     await this.checkUniqueness(updateProjectDto, id);
     const updatedProject = await this.projectModel

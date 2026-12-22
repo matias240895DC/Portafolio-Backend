@@ -45,7 +45,7 @@ export class AdminProjectsComponent implements OnInit {
   }
 
   refresh() {
-    this.dataService.getProjects().subscribe({
+    this.dataService.getAdminProjects().subscribe({
       next: (p) => {
         this.projects = p;
         this.showForm = false;
@@ -56,8 +56,19 @@ export class AdminProjectsComponent implements OnInit {
   }
 
   openForm(project: any = null) {
-    this.selectedProject = project;
-    this.showForm = true;
+    if (!project?._id) {
+      this.selectedProject = null;
+      this.showForm = true;
+      return;
+    }
+
+    this.dataService.getAdminProject(project._id).subscribe({
+      next: (full) => {
+        this.selectedProject = full;
+        this.showForm = true;
+      },
+      error: () => this.toast.error('No se pudo cargar el proyecto')
+    });
   }
 
   closeForm() {
