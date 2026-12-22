@@ -401,7 +401,7 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
   private applyDeployRun(run: any) {
     this.deployLogText = run?.log || '';
     if (run?.status === 'running') this.deployRunLabel = 'En curso';
-    else if (run?.status === 'success') this.deployRunLabel = 'OK';
+    else if (run?.status === 'success') this.deployRunLabel = '';
     else if (run?.status === 'failed') this.deployRunLabel = 'Error';
   }
 

@@ -285,6 +285,11 @@ button:active,
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  color-scheme: dark;
+}
+
+body.light-mode .modal-content.project-form-modal {
+  color-scheme: light;
 }
 
 .modal-content::-webkit-scrollbar {

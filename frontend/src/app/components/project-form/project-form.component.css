@@ -63,27 +63,8 @@
   resize: vertical;
   font-family: inherit;
   overflow-y: auto;
-}
-
-.form-group textarea::-webkit-scrollbar {
-  width: 6px;
-}
-
-.form-group textarea::-webkit-scrollbar-thumb {
-  background: var(--glass-stroke);
-  border-radius: 10px;
-}
-
-.form-group textarea::-webkit-scrollbar-button,
-.form-group textarea::-webkit-scrollbar-button:vertical:start:decrement,
-.form-group textarea::-webkit-scrollbar-button:vertical:start:increment,
-.form-group textarea::-webkit-scrollbar-button:vertical:end:decrement,
-.form-group textarea::-webkit-scrollbar-button:vertical:end:increment {
-  -webkit-appearance: none;
-  appearance: none;
-  display: none;
-  width: 0;
-  height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
 }
 
 .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
@@ -192,6 +173,11 @@
     overflow-x: auto;
     overflow-y: hidden;
     flex: 0 0 auto;
+    scrollbar-width: none;
+}
+
+.form-tabs::-webkit-scrollbar {
+    display: none;
 }
 
 .tab-btn {
@@ -237,7 +223,44 @@
     animation: fadeInTab 0.4s ease forwards;
     flex: 1 1 auto;
     min-height: 0;
+    overflow-x: hidden;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+}
+
+.tab-content::-webkit-scrollbar,
+.form-group textarea::-webkit-scrollbar,
+.stack-selector::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.tab-content::-webkit-scrollbar-track,
+.form-group textarea::-webkit-scrollbar-track,
+.stack-selector::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tab-content::-webkit-scrollbar-thumb,
+.form-group textarea::-webkit-scrollbar-thumb,
+.stack-selector::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.42);
+    border-radius: 999px;
+}
+
+.tab-content::-webkit-scrollbar-thumb:hover,
+.form-group textarea::-webkit-scrollbar-thumb:hover,
+.stack-selector::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.7);
+}
+
+.tab-content::-webkit-scrollbar-button,
+.form-group textarea::-webkit-scrollbar-button,
+.stack-selector::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
 }
 
 @keyframes fadeInTab {
@@ -295,6 +318,8 @@
     gap: 10px;
     max-height: 200px;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
 }
 
 .no-stacks-msg {
@@ -428,9 +453,8 @@
   border-radius: 10px;
   padding: 10px;
   color: var(--text-dim);
-  overflow: auto;
+  overflow: visible;
   white-space: pre-wrap;
-  max-height: 140px;
   margin: 0;
 }
 
@@ -439,8 +463,7 @@
   border: 1px solid var(--glass-stroke);
   border-radius: 10px;
   padding: 10px;
-  max-height: 180px;
-  overflow: auto;
+  overflow: visible;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.74rem;
   white-space: pre-wrap;

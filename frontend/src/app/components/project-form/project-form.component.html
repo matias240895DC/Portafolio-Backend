@@ -185,7 +185,7 @@
       </button>
     </div>
 
-    <p class="deploy-run-status" *ngIf="deployRunLabel">{{ deployRunLabel }}</p>
+    <p class="deploy-run-status" *ngIf="deployRunLabel && deployRunLabel !== 'OK'">{{ deployRunLabel }}</p>
 
     <div class="deploy-commands">
       <p class="deploy-label">Comandos de este proyecto</p>
