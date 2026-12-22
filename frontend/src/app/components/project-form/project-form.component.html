@@ -156,7 +156,7 @@
   <div class="tab-content deploy-tab" *ngIf="activeTab === 'deploy'">
     <p class="deploy-intro">
       <span class="deploy-status" [class.ok]="deployStatus?.enabled">{{ deployStatus?.enabled ? 'Listo' : 'No configurado' }}</span>
-      Elegí el tipo de este proyecto. Backend y Frontend usan comandos distintos. Guardá y después dale OK.
+      Elegí Backend o Frontend. Cada uno usa sus rutas guardadas. Si cambiás una ruta, guardá y después dale OK.
     </p>
 
     <div class="form-group deploy-type">
@@ -171,7 +171,7 @@
     <div class="grid-2 deploy-paths">
       <div class="form-group">
         <label>Ruta del repo (VPS)</label>
-        <input type="text" formControlName="deployRepoPath" [placeholder]="deployType === 'frontend' ? '/root/apps/Portafolio-Frontend' : '/root/apps/Portafolio-Backend'" spellcheck="false">
+        <input type="text" formControlName="deployRepoPath" [placeholder]="deployType === 'frontend' ? '/root/apps/Portafolio-Backend/frontend' : '/root/apps/Portafolio-Backend'" spellcheck="false">
       </div>
       <div class="form-group" *ngIf="deployType === 'frontend'">
         <label>Ruta web (nginx)</label>

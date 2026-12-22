@@ -1,7 +1,19 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
 .admin-form {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .form-header {
@@ -179,6 +191,7 @@
     padding-bottom: 0;
     overflow-x: auto;
     overflow-y: hidden;
+    flex: 0 0 auto;
 }
 
 .tab-btn {
@@ -222,6 +235,9 @@
 
 .tab-content {
     animation: fadeInTab 0.4s ease forwards;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 @keyframes fadeInTab {
@@ -233,9 +249,11 @@
     display: flex;
     justify-content: flex-end;
     gap: 12px;
-    margin-top: 10px;
+    margin-top: 0;
     padding-top: 15px;
     border-top: 1px solid var(--glass-stroke);
+    flex: 0 0 auto;
+    background: var(--modal-bg);
 }
 
 .stack-selector-container {

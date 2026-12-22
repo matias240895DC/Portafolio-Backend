@@ -86,8 +86,8 @@ export class DataService {
     return this.http.get<any>(`${this.apiUrl}/deploy/status`, { headers: this.getHeaders() });
   }
 
-  startDeploy(projectId: string) {
-    return this.http.post<any>(`${this.apiUrl}/deploy/${projectId}`, {}, { headers: this.getHeaders() });
+  startDeploy(projectId: string, type: 'backend' | 'frontend') {
+    return this.http.post<any>(`${this.apiUrl}/deploy/${projectId}`, { type }, { headers: this.getHeaders() });
   }
 
   getDeployLogs(id: string) {

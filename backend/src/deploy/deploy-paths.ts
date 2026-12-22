@@ -88,6 +88,28 @@ export function validateProjectDeployPaths(
   return { type: deployType, repoPath: safeRepo, webPath: '' };
 }
 
+export function resolveFrontendDirs(repoPath: string): { gitRoot: string; appDir: string } {
+  const clean = normalizeDeployPath(repoPath);
+  let gitRoot = clean;
+  let appDir = clean;
+
+  if (clean.endsWith('/frontend')) {
+    gitRoot = path.posix.dirname(clean);
+    appDir = clean;
+  } else if (
+    !fs.existsSync(path.join(clean, 'angular.json')) &&
+    fs.existsSync(path.join(clean, 'frontend', 'angular.json'))
+  ) {
+    appDir = `${clean}/frontend`;
+  }
+
+  if (!fs.existsSync(path.join(gitRoot, '.git')) && fs.existsSync(path.join(path.posix.dirname(gitRoot), '.git'))) {
+    gitRoot = path.posix.dirname(gitRoot);
+  }
+
+  return { gitRoot, appDir };
+}
+
 export function resolveBackendDirs(repoPath: string): { gitRoot: string; appDir: string } {
   if (repoPath.endsWith('/backend')) {
     return { gitRoot: path.posix.dirname(repoPath), appDir: repoPath };

@@ -282,6 +282,9 @@ button:active,
   max-width: 980px;
   width: min(96vw, 980px);
   max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
 .modal-content::-webkit-scrollbar {

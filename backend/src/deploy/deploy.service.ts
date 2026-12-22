@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  BadRequestException,
   ForbiddenException,
   Injectable,
   Logger,
@@ -15,6 +16,7 @@ import { Model, Types } from 'mongoose';
 import { Project } from '../projects/entities/project.schema';
 import {
   resolveBackendDirs,
+  resolveFrontendDirs,
   validateProjectDeployPaths
 } from './deploy-paths';
 import { DeployRun } from './entities/deploy-run.schema';
@@ -57,9 +59,12 @@ export class DeployService implements OnModuleInit {
     };
   }
 
-  async start(projectId: string) {
+  async start(projectId: string, requestedType?: string) {
     if (!this.enabled) {
       throw new ForbiddenException('Deploy deshabilitado. DEPLOY_ENABLED debe ser true.');
+    }
+    if (requestedType && requestedType !== 'backend' && requestedType !== 'frontend') {
+      throw new BadRequestException('El tipo de deploy tiene que ser backend o frontend.');
     }
     if (!Types.ObjectId.isValid(projectId)) {
       throw new NotFoundException('Proyecto no encontrado.');
@@ -75,10 +80,12 @@ export class DeployService implements OnModuleInit {
         throw new NotFoundException('Proyecto no encontrado.');
       }
 
-      const type = project.deployType;
+      const type = requestedType === 'frontend' || requestedType === 'backend'
+        ? requestedType
+        : project.deployType;
       const repoPath = type === 'frontend'
-        ? (project.deployFrontendRepoPath || project.deployRepoPath)
-        : (project.deployBackendRepoPath || project.deployRepoPath);
+        ? (project.deployFrontendRepoPath || (project.deployType === 'frontend' ? project.deployRepoPath : ''))
+        : (project.deployBackendRepoPath || (project.deployType === 'backend' ? project.deployRepoPath : ''));
       const paths = validateProjectDeployPaths(
         type,
         repoPath,
@@ -195,15 +202,17 @@ export class DeployService implements OnModuleInit {
     started: number
   ) {
     this.assertDeployTime(started);
-    if (!fs.existsSync(repoPath)) {
-      throw new Error(`No existe la ruta del repo: ${repoPath}`);
+    const { gitRoot, appDir } = resolveFrontendDirs(repoPath);
+    if (!fs.existsSync(appDir)) {
+      throw new Error(`No existe la ruta del frontend: ${appDir}`);
     }
-    await append(`# cwd: ${repoPath}`);
-    await this.runCommand('git', ['-C', repoPath, 'pull'], repoPath, append, started);
-    await this.runCommand('npm', ['install', '--include=dev'], repoPath, append, started);
-    await this.runCommand('npx', ['ng', 'build', '--configuration', 'production'], repoPath, append, started);
+    await append(`# cwd: ${gitRoot}`);
+    await this.runCommand('git', ['-C', gitRoot, 'pull'], gitRoot, append, started);
+    await append(`# cwd: ${appDir}`);
+    await this.runCommand('npm', ['install', '--include=dev'], appDir, append, started);
+    await this.runCommand('npx', ['ng', 'build', '--configuration', 'production'], appDir, append, started);
 
-    const browserDist = this.findBrowserDist(repoPath);
+    const browserDist = this.findBrowserDist(appDir);
     if (!fs.existsSync(webPath)) {
       throw new Error(`No existe la ruta web: ${webPath}`);
     }

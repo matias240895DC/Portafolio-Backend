@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { DeployService } from './deploy.service';
@@ -28,7 +28,7 @@ export class DeployController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Start a project deploy using saved paths' })
-  start(@Param('projectId') projectId: string) {
-    return this.deployService.start(projectId);
+  start(@Param('projectId') projectId: string, @Body() body: { type?: string }) {
+    return this.deployService.start(projectId, body?.type);
   }
 }

@@ -122,7 +122,6 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
     if (this.pathsDirty) return false;
     const type = this.deployType;
     if (type !== 'backend' && type !== 'frontend') return false;
-    if (this.project.deployType !== type) return false;
     const saved = this.savedDraft(type);
     if (!saved.repo) return false;
     if (type === 'frontend' && !saved.web) return false;
@@ -135,8 +134,7 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
     }
     const saved = this.savedDraft(this.deployType);
     const currentWeb = this.deployType === 'frontend' ? this.deployWebPathValue : '';
-    return this.deployType !== (this.project?.deployType || '') ||
-      this.deployRepoPathValue !== saved.repo ||
+    return this.deployRepoPathValue !== saved.repo ||
       currentWeb !== saved.web;
   }
 
@@ -172,12 +170,14 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
       ].join('\n');
     }
 
+    const dirs = this.resolveFrontendDirs(repo);
     return [
-      `# cwd: ${repo}`,
-      `git -C ${repo} pull`,
+      `# cwd: ${dirs.gitRoot}`,
+      `git -C ${dirs.gitRoot} pull`,
+      `# cwd: ${dirs.appDir}`,
       'npm install --include=dev',
       'npx ng build --configuration production',
-      `rsync -a --delete dist/<proyecto>/browser/ ${web}/`
+      `rsync -a --delete dist/frontend/browser/ ${web}/`
     ].join('\n');
   }
 
@@ -203,6 +203,14 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
       deployRepoPath: draft.repo,
       deployWebPath: this.deployType === 'frontend' ? draft.web : ''
     });
+  }
+
+  private resolveFrontendDirs(repoPath: string): { gitRoot: string; appDir: string } {
+    const clean = repoPath.replace(/\/+$/, '');
+    if (clean.endsWith('/frontend')) {
+      return { gitRoot: clean.slice(0, -'/frontend'.length), appDir: clean };
+    }
+    return { gitRoot: clean, appDir: clean };
   }
 
   private resolveBackendDirs(repoPath: string): { gitRoot: string; appDir: string } {
@@ -330,7 +338,7 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
     this.deployRunLabel = 'En curso';
     this.deployLogText = 'Iniciando deploy...';
 
-    this.dataService.startDeploy(this.project._id).subscribe({
+    this.dataService.startDeploy(this.project._id, this.deployType === 'frontend' ? 'frontend' : 'backend').subscribe({
       next: (run) => {
         this.activeDeployId = run.id;
         this.applyDeployRun(run);
