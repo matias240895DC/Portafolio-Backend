@@ -155,19 +155,20 @@
   <!-- DEPLOY / ACTUALIZAR TAB -->
   <div class="tab-content deploy-tab" *ngIf="activeTab === 'deploy'">
     <p class="deploy-intro">
-      <span class="deploy-status" [class.ok]="deployStatus?.enabled">{{ deployStatus?.enabled ? 'Listo' : 'No configurado' }}</span>
+      <span class="deploy-status" [class.ok]="deployStatus?.enabled" [class.checking]="!deployStatus || deployStatus?.checking">{{ !deployStatus || deployStatus?.checking ? 'Verificando' : deployStatus?.enabled ? 'Listo' : 'No configurado' }}</span>
       Elegí Backend o Frontend. Cada uno usa sus rutas guardadas. Si cambiás una ruta, guardá y después dale OK.
     </p>
 
     <div class="form-group deploy-type">
       <label>Tipo de este proyecto</label>
-      <select [ngModel]="deployType" [ngModelOptions]="{standalone: true}" [disabled]="deployRunning" (ngModelChange)="setDeployType($event)">
-        <option value="">Elegí Backend o Frontend</option>
+      <select [class.is-placeholder]="!deployType" [ngModel]="deployType" [ngModelOptions]="{standalone: true}" [disabled]="deployRunning" (ngModelChange)="setDeployType($event)">
+        <option value="" disabled hidden>Seleccionar…</option>
         <option value="backend">Backend</option>
         <option value="frontend">Frontend</option>
       </select>
     </div>
 
+    <ng-container *ngIf="deployType">
     <div class="grid-2 deploy-paths">
       <div class="form-group">
         <label>Ruta del repo (VPS)</label>
@@ -191,6 +192,7 @@
       <p class="deploy-label">Comandos de este proyecto</p>
       <pre class="deploy-pre">{{ deployCommandsPreview }}</pre>
     </div>
+    </ng-container>
 
     <div class="deploy-console" *ngIf="deployLogText">
       <p class="deploy-label">Último deploy</p>

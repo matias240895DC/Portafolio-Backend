@@ -36,6 +36,7 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
   deployConfirm: { type: DeployProjectType; label: string; repo: string; web: string } | null = null;
   private deployPoll: ReturnType<typeof setInterval> | null = null;
   private activeDeployId = '';
+  private statusRetry: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private fb: FormBuilder, private dataService: DataService, private toast: ToastService) {}
 
@@ -48,6 +49,7 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.stopDeployPoll();
+    if (this.statusRetry) clearTimeout(this.statusRetry);
   }
 
   loadStacks() {
@@ -61,12 +63,21 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
     });
   }
 
-  loadDeployStatus() {
+  loadDeployStatus(attempt = 0) {
+    if (this.statusRetry) {
+      clearTimeout(this.statusRetry);
+      this.statusRetry = null;
+    }
     this.dataService.getDeployStatus().subscribe({
       next: (status) => {
         this.deployStatus = status;
       },
       error: () => {
+        if (attempt < 10) {
+          this.deployStatus = { ...(this.deployStatus || {}), checking: true };
+          this.statusRetry = setTimeout(() => this.loadDeployStatus(attempt + 1), 3000);
+          return;
+        }
         this.deployStatus = { enabled: false, running: false };
       }
     });
@@ -74,12 +85,10 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
 
   initForm() {
     this.selectedStackIds = this.project?.stacks?.map((s: any) => s._id) || [];
-    this.deployType = this.project?.deployType === 'frontend' || this.project?.deployType === 'backend'
-      ? this.project.deployType
-      : '';
+    this.deployType = '';
     this.deployDrafts = {
       backend: {
-        repo: (this.project?.deployBackendRepoPath || (this.deployType === 'backend' ? this.project?.deployRepoPath : '') || '').trim(),
+        repo: (this.project?.deployBackendRepoPath || (this.project?.deployType === 'backend' ? this.project?.deployRepoPath : '') || '').trim(),
         web: ''
       },
       frontend: {
@@ -278,10 +287,16 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
     delete data.languagesRaw;
     data.stacks = this.selectedStackIds;
     this.stashDeployDraft();
-    data.deployType = this.deployType;
+    const savedType = this.project?.deployType === 'frontend' || this.project?.deployType === 'backend'
+      ? this.project.deployType
+      : '';
+    const deployType = this.deployType ||
+      savedType ||
+      (this.deployDrafts.backend.repo ? 'backend' : this.deployDrafts.frontend.repo ? 'frontend' : '');
+    data.deployType = deployType;
     data.deployBackendRepoPath = this.deployDrafts.backend.repo;
     data.deployFrontendRepoPath = this.deployDrafts.frontend.repo;
-    data.deployRepoPath = this.deployType === 'frontend'
+    data.deployRepoPath = deployType === 'frontend'
       ? this.deployDrafts.frontend.repo
       : this.deployDrafts.backend.repo;
     data.deployWebPath = this.deployDrafts.frontend.web;

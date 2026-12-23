@@ -396,12 +396,21 @@
   color: #34d399;
 }
 
+.deploy-status.checking {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
 .deploy-paths {
   margin: 0;
 }
 
 .deploy-type select {
   width: 100%;
+}
+
+.deploy-type select.is-placeholder {
+  color: var(--text-dim);
 }
 
 .form-group select option {
