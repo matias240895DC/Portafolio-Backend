@@ -198,6 +198,26 @@
     </div>
   </div>
 
+  <div class="deploy-confirm-overlay" *ngIf="deployConfirm" (click)="cancelDeployConfirm()">
+    <div class="deploy-confirm" role="dialog" aria-modal="true" aria-labelledby="deploy-confirm-title" (click)="$event.stopPropagation()">
+      <h3 id="deploy-confirm-title">Actualizar {{ deployConfirm.label }}</h3>
+      <p class="deploy-confirm-text">Se va a ejecutar la actualización en el VPS.</p>
+      <dl class="deploy-confirm-paths">
+        <dt>Repo</dt>
+        <dd>{{ deployConfirm.repo }}</dd>
+        <ng-container *ngIf="deployConfirm.web">
+          <dt>Web</dt>
+          <dd>{{ deployConfirm.web }}</dd>
+        </ng-container>
+      </dl>
+      <p class="deploy-confirm-note">Corre git pull, npm install, build y publica los cambios.</p>
+      <div class="deploy-confirm-actions">
+        <button type="button" class="ghost-btn sm" (click)="cancelDeployConfirm()">Cancelar</button>
+        <button type="button" class="glow-btn sm" (click)="confirmDeploy()">Actualizar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="form-actions side-by-side">
     <button type="button" class="ghost-btn sm" (click)="onClose()">{{ activeTab === 'deploy' ? 'Cerrar' : 'Cancelar' }}</button>
     <button type="submit" class="glow-btn sm">Guardar Proyecto</button>

@@ -33,6 +33,7 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
   };
   deployLogText = '';
   deployRunLabel = '';
+  deployConfirm: { type: DeployProjectType; label: string; repo: string; web: string } | null = null;
   private deployPoll: ReturnType<typeof setInterval> | null = null;
   private activeDeployId = '';
 
@@ -324,21 +325,30 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const saved = this.savedDraft(this.deployType === 'frontend' ? 'frontend' : 'backend');
-    const label = this.deployType === 'frontend' ? 'Frontend' : 'Backend';
-    const ok = confirm(
-      `¿Ejecutar actualización de ${label} en el VPS?\n\n` +
-      `Repo: ${saved.repo}\n` +
-      (saved.web ? `Web: ${saved.web}\n\n` : '\n') +
-      `Esto corre git pull, npm install, build y publica los cambios.`
-    );
-    if (!ok) return;
+    const type = this.deployType === 'frontend' ? 'frontend' : 'backend';
+    const saved = this.savedDraft(type);
+    this.deployConfirm = {
+      type,
+      label: type === 'frontend' ? 'Frontend' : 'Backend',
+      repo: saved.repo,
+      web: saved.web
+    };
+  }
+
+  cancelDeployConfirm() {
+    this.deployConfirm = null;
+  }
+
+  confirmDeploy() {
+    if (!this.deployConfirm || !this.project?._id || this.deployRunning) return;
+    const type = this.deployConfirm.type;
+    this.deployConfirm = null;
 
     this.deployRunning = true;
     this.deployRunLabel = 'En curso';
     this.deployLogText = 'Iniciando deploy...';
 
-    this.dataService.startDeploy(this.project._id, this.deployType === 'frontend' ? 'frontend' : 'backend').subscribe({
+    this.dataService.startDeploy(this.project._id, type).subscribe({
       next: (run) => {
         this.activeDeployId = run.id;
         this.applyDeployRun(run);
