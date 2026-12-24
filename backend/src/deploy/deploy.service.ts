@@ -11,6 +11,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
 import { spawn, ChildProcess } from 'child_process';
 import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import { Model, Types } from 'mongoose';
 import { Project } from '../projects/entities/project.schema';
@@ -38,7 +39,8 @@ export class DeployService implements OnModuleInit {
   ) {}
 
   async onModuleInit() {
-    const stale = await this.deployRunModel.find({ status: 'running' }).exec();
+    // Other instances (Render, local dev) share this database; only clean runs started on this machine.
+    const stale = await this.deployRunModel.find({ status: 'running', host: os.hostname() }).exec();
     for (const run of stale) {
       run.status = 'failed';
       run.finishedAt = new Date();
@@ -100,6 +102,7 @@ export class DeployService implements OnModuleInit {
         projectName: project.name,
         type: paths.type,
         status: 'running',
+        host: os.hostname(),
         repoPath: paths.repoPath,
         webPath: paths.webPath,
         log: '',

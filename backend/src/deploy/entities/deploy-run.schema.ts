@@ -26,6 +26,9 @@ export class DeployRun extends Document {
   @Prop({ default: '' })
   log: string;
 
+  @Prop({ default: '', index: true })
+  host: string;
+
   @Prop()
   startedAt: Date;
 
