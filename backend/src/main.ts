@@ -25,10 +25,7 @@ async function bootstrap() {
 
   // CORS
   app.enableCors({
-    origin: [
-      'https://portafolio.gymstart.com.ar',
-      'https://portafolio-backend-engineer.netlify.app',
-    ],
+    origin: ['https://portafolio-backend-engineer.netlify.app'],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
