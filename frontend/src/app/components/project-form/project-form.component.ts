@@ -101,10 +101,10 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
       name: [this.project?.name || '', Validators.required],
       description: [this.project?.description || '', Validators.required],
       imageUrl: [this.project?.imageUrl || ''],
-      deployUrl: [this.project?.deployUrl || '', Validators.required],
+      deployUrl: [this.project?.deployUrl || ''],
       ranking: [this.project?.ranking || 5, [Validators.required, Validators.min(1), Validators.max(5)]],
-      githubUrl: [this.project?.githubUrl || '', Validators.required],
-      swaggerUrl: [this.project?.swaggerUrl || '', Validators.required],
+      githubUrl: [this.project?.githubUrl || ''],
+      swaggerUrl: [this.project?.swaggerUrl || ''],
       active: [this.project?.active ?? true],
       challenge: [this.project?.challenge || ''],
       solution: [this.project?.solution || ''],
@@ -273,11 +273,14 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
 
   onSubmit() {
     if (this.projectForm.invalid) {
-      this.toast.warning('Todos los campos son obligatorios (excepto la imagen)');
+      this.toast.warning('Completá el nombre, la descripción y un ranking entre 1 y 5');
       return;
     }
 
     const data = { ...this.projectForm.value };
+    for (const field of ['githubUrl', 'swaggerUrl', 'deployUrl']) {
+      data[field] = (data[field] || '').trim();
+    }
     
     if (data.languagesRaw) {
       data.languages = data.languagesRaw.split(',').map((s: string) => s.trim()).filter((s: string) => s !== '');

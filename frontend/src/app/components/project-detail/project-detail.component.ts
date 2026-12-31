@@ -88,6 +88,10 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   get extraLanguages() { return this.project ? getExtraLanguageItems(this.project) : []; }
   get techs() { return this.project ? getProjectTechItems(this.project) : []; }
   get stackGroups() { return this.project ? groupProjectStack(this.project) : []; }
+  get hasLinks() {
+    const p = this.project;
+    return !!(p && (p.deployUrl || p.githubUrl || p.swaggerUrl || p.docUrl));
+  }
   get rating() { return getProjectRating(this.project); }
   get roundedRating() { return Math.round(this.rating); }
   get publishedAt() { return this.project ? formatProjectDateFull(this.project) : ''; }

@@ -20,12 +20,12 @@ export class Project extends Document {
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Stack' }] })
   stacks: Types.ObjectId[];
 
-  @ApiProperty()
-  @Prop({ required: true })
+  @ApiProperty({ required: false })
+  @Prop({ default: '' })
   githubUrl: string;
 
-  @ApiProperty()
-  @Prop({ required: true })
+  @ApiProperty({ required: false })
+  @Prop({ default: '' })
   swaggerUrl: string;
 
   @ApiProperty()
@@ -36,8 +36,8 @@ export class Project extends Document {
   @Prop()
   imageUrl: string;
 
-  @ApiProperty()
-  @Prop({ required: true })
+  @ApiProperty({ required: false })
+  @Prop({ default: '' })
   deployUrl: string;
 
   @ApiProperty({ required: false })
