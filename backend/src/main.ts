@@ -24,14 +24,24 @@ async function bootstrap() {
   }
 
   // CORS
-  app.enableCors();
+  app.enableCors({
+    origin: [
+      'https://portafolio.gymstart.com.ar',
+      'https://portafolio-backend-engineer.netlify.app',
+    ],
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  });
 
   // Validation
-  app.useGlobalPipes(new ValidationPipe({
-    whitelist: true,
-    forbidNonWhitelisted: true,
-    transform: true,
-  }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   // Swagger Documentation
   const config = new DocumentBuilder()
@@ -49,7 +59,7 @@ async function bootstrap() {
   const externalUrl = configService.get<string>('RENDER_EXTERNAL_URL');
 
   await app.listen(port);
-  
+
   if (externalUrl) {
     logger.log(`Application is live at: ${externalUrl}`);
     logger.log(`Health check: ${externalUrl}/api/health`);
