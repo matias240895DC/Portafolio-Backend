@@ -9,6 +9,7 @@
         <th>Proyecto</th>
         <th>Autor</th>
         <th>Comentario</th>
+        <th>Valoración</th>
         <th>Fecha</th>
         <th>Acciones</th>
       </tr>
@@ -18,6 +19,7 @@
         <td><strong>{{ c.projectId?.name || 'Desconocido' }}</strong></td>
         <td>{{ c.name }}</td>
         <td class="comment-cell">{{ c.content }}</td>
+        <td>{{ c.rating ? '★ ' + c.rating + '/5' : '—' }}</td>
         <td>{{ c.createdAt | date:'short' }}</td>
         <td class="table-actions">
           <button class="action-btn delete" (click)="deleteComment(c._id)" title="Eliminar">

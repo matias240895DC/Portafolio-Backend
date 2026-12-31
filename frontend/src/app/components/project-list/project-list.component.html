@@ -24,10 +24,8 @@
       </div>
 
       <div class="card-meta">
-        <span class="meta-item" title="Valoración">★ {{ p.ranking || 0 }}</span>
-        <button type="button" class="meta-item like-btn" [class.liked]="isLiked(p)" (click)="likeProject(p, $event)" [attr.aria-label]="'Dar like a ' + p.name">
-          ♥ {{ p.likes || 0 }}
-        </button>
+        <span class="meta-item" [title]="p.ratingCount ? 'Promedio de ' + p.ratingCount + (p.ratingCount === 1 ? ' valoración' : ' valoraciones') : 'Valoración'">★ {{ ratingOf(p) }}<ng-container *ngIf="p.ratingCount"> ({{ p.ratingCount }})</ng-container></span>
+        <app-project-like [project]="p" [compact]="true"></app-project-like>
       </div>
 
       <div class="card-actions">

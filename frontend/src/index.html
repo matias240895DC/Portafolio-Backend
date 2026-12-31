@@ -6,8 +6,37 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👨‍💻</text></svg>">
+  <style>
+    html[data-theme="light"] {
+      --bg-color: #f8fafc;
+      --text-main: #0f172a;
+      --text-dim: #0f172ab3;
+    }
+    body { background-color: var(--bg-color, #0a0a0c); }
+  </style>
+  <script>
+    // Applies the last used theme before the first paint (see ConfigService).
+    (function () {
+      try {
+        var root = document.documentElement;
+        var cache = JSON.parse(localStorage.getItem('themeCache') || 'null');
+        var stored = localStorage.getItem('themeMode');
+        var mode = stored === 'light' || stored === 'dark' ? stored : (cache && cache.mode) || 'dark';
+        root.setAttribute('data-theme', mode);
+        var vars = cache && cache.vars && cache.vars[mode];
+        if (vars) {
+          for (var key in vars) {
+            if (key.indexOf('--') === 0) root.style.setProperty(key, vars[key]);
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
+  <script>
+    document.body.classList.add(document.documentElement.getAttribute('data-theme') === 'light' ? 'light-mode' : 'dark-mode');
+  </script>
   <app-root></app-root>
 </body>
 </html>

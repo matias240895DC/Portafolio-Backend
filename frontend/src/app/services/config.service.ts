@@ -61,15 +61,15 @@ export interface SiteConfig {
 })
 export class ConfigService {
   private readonly THEME_MODE_KEY = 'themeMode';
+  // Read by the inline script in index.html before Angular boots.
+  private readonly THEME_CACHE_KEY = 'themeCache';
   private apiUrl = `${API_CONFIG.baseUrl}/config`;
   private configSubject = new BehaviorSubject<SiteConfig | null>(null);
   config$ = this.configSubject.asObservable();
 
   constructor(private dataService: DataService) {
     // Aplica el modo inmediatamente (incluso sin estar logueado / sin config cargada todavía)
-    const stored = localStorage.getItem(this.THEME_MODE_KEY);
-    const initialMode = stored === 'light' || stored === 'dark' ? stored : 'dark';
-    this.applyModeOnly(initialMode);
+    this.applyModeOnly(this.themeMode);
 
     this.loadConfig();
   }
@@ -102,6 +102,7 @@ export class ConfigService {
       const isDark = document.body.classList.contains('dark-mode');
       const nextMode: 'light' | 'dark' = isDark ? 'light' : 'dark';
       localStorage.setItem(this.THEME_MODE_KEY, nextMode);
+      this.applyCachedVars(nextMode);
       this.applyModeOnly(nextMode);
       return;
     }
@@ -129,51 +130,89 @@ export class ConfigService {
     
     if (!activeTheme) return;
 
-    // Apply Colors
-    root.style.setProperty('--primary', activeTheme.primaryColor);
-    root.style.setProperty('--primary-glow', activeTheme.primaryColor + '4d'); // 30% alpha
-    root.style.setProperty('--primary-gradient', `linear-gradient(135deg, ${activeTheme.primaryColor}, ${activeTheme.secondaryColor})`);
-    root.style.setProperty('--secondary', activeTheme.secondaryColor);
-    root.style.setProperty('--accent', activeTheme.accentColor);
-    root.style.setProperty('--text-main', activeTheme.textColor);
-    root.style.setProperty('--text-dim', activeTheme.textColor + 'b3'); // 70% alpha
-    
-    if (activeTheme.backgroundType === 'solid') {
-      root.style.setProperty('--bg-color', activeTheme.backgroundColor);
-      root.style.setProperty('--bg-gradient', 'none');
-    } else {
-      root.style.setProperty('--bg-gradient', activeTheme.backgroundGradient || '');
-      root.style.setProperty('--bg-color', 'transparent'); 
+    const mode = config.themeMode === 'light' ? 'light' : 'dark';
+    this.setVars(this.buildThemeVars(activeTheme));
+    this.applyModeOnly(mode, root);
+
+    try {
+      localStorage.setItem(this.THEME_CACHE_KEY, JSON.stringify({
+        mode,
+        vars: {
+          light: config.lightTheme ? this.buildThemeVars(config.lightTheme) : undefined,
+          dark: config.darkTheme ? this.buildThemeVars(config.darkTheme) : undefined
+        }
+      }));
+    } catch {
+      // Storage unavailable: the theme still applies once the config loads.
     }
+  }
 
-    root.style.setProperty('--bp-opacity', activeTheme.blueprintLinesEnabled ? (activeTheme.blueprintOpacity || 0.1).toString() : '0');
-    root.style.setProperty('--tilt-effect', activeTheme.tiltEffectEnabled ? 'translateZ(20px) rotateX(1deg) rotateY(-1deg)' : 'none');
-    root.style.setProperty('--shadow-opacity', activeTheme.codeShadowEnabled ? '0.15' : '0');
+  private buildThemeVars(theme: ThemeSettings): Record<string, string> {
+    const solid = theme.backgroundType === 'solid';
+    return {
+      // Apply Colors
+      '--primary': theme.primaryColor,
+      '--primary-glow': theme.primaryColor + '4d', // 30% alpha
+      '--primary-gradient': `linear-gradient(135deg, ${theme.primaryColor}, ${theme.secondaryColor})`,
+      '--secondary': theme.secondaryColor,
+      '--accent': theme.accentColor,
+      '--text-main': theme.textColor,
+      '--text-dim': theme.textColor + 'b3', // 70% alpha
+      '--bg-color': solid ? theme.backgroundColor : 'transparent',
+      '--bg-gradient': solid ? 'none' : theme.backgroundGradient || '',
 
-    // Granular Console Colors
-    root.style.setProperty('--panel-bg', activeTheme.consoleCardBg || 'rgba(255, 255, 255, 0.03)');
-    root.style.setProperty('--glass-stroke', activeTheme.consoleCardBorder || 'rgba(255, 255, 255, 0.1)');
+      '--bp-opacity': theme.blueprintLinesEnabled ? (theme.blueprintOpacity || 0.1).toString() : '0',
+      '--tilt-effect': theme.tiltEffectEnabled ? 'translateZ(20px) rotateX(1deg) rotateY(-1deg)' : 'none',
+      '--shadow-opacity': theme.codeShadowEnabled ? '0.15' : '0',
 
-    // New Dynamic Variables
-    root.style.setProperty('--success', activeTheme.successColor || '#10b981');
-    root.style.setProperty('--error', activeTheme.errorColor || '#ef4444');
-    root.style.setProperty('--warning', activeTheme.warningColor || '#fbbf24');
-    
-    // Soft variants (15% opacity)
-    root.style.setProperty('--primary-soft', activeTheme.primaryColor + '26'); 
-    root.style.setProperty('--accent-soft', activeTheme.accentColor + '26');
+      // Granular Console Colors
+      '--panel-bg': theme.consoleCardBg || 'rgba(255, 255, 255, 0.03)',
+      '--glass-stroke': theme.consoleCardBorder || 'rgba(255, 255, 255, 0.1)',
 
-    this.applyModeOnly(config.themeMode, root);
+      // New Dynamic Variables
+      '--success': theme.successColor || '#10b981',
+      '--error': theme.errorColor || '#ef4444',
+      '--warning': theme.warningColor || '#fbbf24',
+
+      // Soft variants (15% opacity)
+      '--primary-soft': theme.primaryColor + '26',
+      '--accent-soft': theme.accentColor + '26'
+    };
+  }
+
+  private setVars(vars: Record<string, string>) {
+    const root = document.documentElement;
+    Object.entries(vars).forEach(([key, value]) => root.style.setProperty(key, value));
+  }
+
+  private readThemeCache(): { mode?: 'light' | 'dark'; vars?: Record<string, Record<string, string>> } | null {
+    try {
+      return JSON.parse(localStorage.getItem(this.THEME_CACHE_KEY) || 'null');
+    } catch {
+      return null;
+    }
+  }
+
+  private applyCachedVars(mode: 'light' | 'dark') {
+    const vars = this.readThemeCache()?.vars;
+    if (vars?.[mode]) {
+      this.setVars(vars[mode]);
+      return;
+    }
+    Object.values(vars || {}).forEach(cached =>
+      Object.keys(cached || {}).forEach(key => document.documentElement.style.removeProperty(key))
+    );
   }
 
   get themeMode(): 'light' | 'dark' {
     const stored = localStorage.getItem(this.THEME_MODE_KEY);
     if (stored === 'light' || stored === 'dark') return stored;
     const cfg = this.configSubject.value;
-    return cfg?.themeMode || 'dark';
+    return cfg?.themeMode || this.readThemeCache()?.mode || 'dark';
   }
 
   private applyModeOnly(mode: 'light' | 'dark', root: HTMLElement = document.documentElement) {
+    root.setAttribute('data-theme', mode);
     if (mode === 'light') {
       root.style.setProperty('--panel-bg', 'rgba(255, 255, 255, 0.7)');
       root.style.setProperty('--glass-stroke', 'rgba(0, 0, 0, 0.08)');

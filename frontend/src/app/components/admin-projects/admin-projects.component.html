@@ -18,7 +18,7 @@
       <tr *ngFor="let p of paginatedProjects">
         <td><img [src]="p.imageUrl || 'assets/placeholder.png'" class="table-img" alt="Project"></td>
         <td>{{ p.name }}</td>
-        <td>{{ p.ranking }}/5</td>
+        <td>{{ p.ratingCount ? p.ratingAverage : p.ranking }}/5<ng-container *ngIf="p.ratingCount"> ({{ p.ratingCount }})</ng-container></td>
         <td>
           <span [class]="'badge ' + (p.active ? 'active' : 'inactive')">
             {{ p.active ? 'Visible' : 'Oculto' }}

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, BadRequestException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Project } from './entities/project.schema';
@@ -76,6 +76,28 @@ export class ProjectsService {
     return project;
   }
 
+  /** Average of the stars left in comments, keyed by project id. */
+  private async getRatingStats(projectId?: string) {
+    // projectId may be stored as a string or an ObjectId, so group on its text form.
+    const pipeline: any[] = [
+      { $match: { rating: { $gte: 1, $lte: 5 } } },
+      { $group: { _id: { $toString: '$projectId' }, average: { $avg: '$rating' }, count: { $sum: 1 } } }
+    ];
+    if (projectId) pipeline.push({ $match: { _id: projectId } });
+
+    const rows = await this.commentModel.aggregate(pipeline).exec();
+    return new Map<string, { ratingAverage: number; ratingCount: number }>(
+      rows.map(row => [row._id, {
+        ratingAverage: Math.round(row.average * 10) / 10,
+        ratingCount: row.count
+      }])
+    );
+  }
+
+  private withRatingStats(project: any, stats: Map<string, { ratingAverage: number; ratingCount: number }>) {
+    return { ...project, ...(stats.get(String(project._id)) || { ratingAverage: null, ratingCount: 0 }) };
+  }
+
   async create(createProjectDto: any) {
     if (createProjectDto.envVariables) {
       createProjectDto.envVariables = encrypt(createProjectDto.envVariables);
@@ -93,15 +115,18 @@ export class ProjectsService {
       .select('-envVariables -deployRepoPath -deployBackendRepoPath -deployFrontendRepoPath -deployWebPath -deployType')
       .populate('stacks')
       .exec();
-    return projects;
+    const stats = await this.getRatingStats();
+    return projects.map(project => this.withRatingStats(project.toObject(), stats));
   }
 
   async findAllForAdmin() {
-    return this.projectModel
+    const projects = await this.projectModel
       .find()
       .select('-envVariables')
       .populate('stacks')
       .exec();
+    const stats = await this.getRatingStats();
+    return projects.map(project => this.withRatingStats(project.toObject(), stats));
   }
 
   async findOne(id: string, isForAdmin: boolean = false) {
@@ -118,7 +143,7 @@ export class ProjectsService {
       this.hideDeployPaths(projectObj);
     }
     
-    return projectObj;
+    return this.withRatingStats(projectObj, await this.getRatingStats(String(projectObj._id)));
   }
 
   async update(id: string, updateProjectDto: any) {
@@ -156,7 +181,12 @@ export class ProjectsService {
   }
 
   async addComment(projectId: string, data: any) {
-    const comment = new this.commentModel({ ...data, projectId });
+    const { name, content, rating } = data || {};
+    // Rating stays optional on the API for clients that predate this feature.
+    if (rating !== undefined && rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) {
+      throw new BadRequestException('La valoración debe ser un número entero entre 1 y 5');
+    }
+    const comment = new this.commentModel({ name, content, rating: rating ?? undefined, projectId });
     return comment.save();
   }
 

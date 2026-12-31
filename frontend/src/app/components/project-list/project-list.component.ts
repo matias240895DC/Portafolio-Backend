@@ -1,10 +1,11 @@
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { DataService } from '../../services/data.service';
+import { ProjectLikeComponent } from '../project-like/project-like.component';
 import {
   formatProjectDate,
   getPrimaryTechItems,
+  getProjectRating,
   inferProjectCategory,
   inferProjectStatus,
   statusClass
@@ -13,7 +14,7 @@ import {
 @Component({
   selector: 'app-project-list',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ProjectLikeComponent],
   templateUrl: './project-list.component.html',
   styleUrls: ['./project-list.component.css']
 })
@@ -23,8 +24,6 @@ export class ProjectListComponent implements OnChanges {
   @Input() showPagination = true;
 
   currentPage = 1;
-
-  constructor(private dataService: DataService) {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['projects']) {
@@ -66,21 +65,11 @@ export class ProjectListComponent implements OnChanges {
     return getPrimaryTechItems(project, 4);
   }
 
+  ratingOf(project: any) {
+    return getProjectRating(project);
+  }
+
   dateOf(project: any) {
     return formatProjectDate(project);
-  }
-
-  likeProject(project: any, event: Event) {
-    event.stopPropagation();
-    const key = `liked-project-${project._id}`;
-    if (localStorage.getItem(key)) return;
-    this.dataService.likeProject(project._id).subscribe(res => {
-      project.likes = res.likes;
-      localStorage.setItem(key, '1');
-    });
-  }
-
-  isLiked(project: any): boolean {
-    return !!localStorage.getItem(`liked-project-${project._id}`);
   }
 }

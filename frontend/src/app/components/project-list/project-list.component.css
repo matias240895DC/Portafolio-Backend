@@ -152,22 +152,11 @@
 
 .card-meta {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   align-items: center;
   color: var(--text-dim);
   font-size: 0.82rem;
-}
-
-.like-btn {
-  background: none;
-  border: none;
-  color: inherit;
-  padding: 0;
-  cursor: pointer;
-}
-
-.like-btn.liked {
-  color: #fb7185;
 }
 
 .card-actions {
@@ -215,6 +204,12 @@
 .ghost-link:focus-visible {
   border-color: rgba(99, 102, 241, 0.55);
   color: #fff;
+}
+
+:host-context(body.light-mode) .ghost-link:hover,
+:host-context(body.light-mode) .ghost-link:focus-visible {
+  color: var(--primary);
+  background: var(--primary-soft, rgba(99, 102, 241, 0.12));
 }
 
 .console-pagination {

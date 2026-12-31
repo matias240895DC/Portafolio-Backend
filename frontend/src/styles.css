@@ -18,6 +18,13 @@
   --modal-bg: #0f172a; /* Slate 900 */
 }
 
+/* Fallback until ConfigService applies the saved light theme */
+:root[data-theme="light"] {
+  --bg-color: #f8fafc;
+  --text-main: #0f172a;
+  --text-dim: #0f172ab3;
+}
+
 body.light-mode {
   --panel-bg: rgba(255, 255, 255, 0.7);
   --glass-stroke: rgba(0, 0, 0, 0.1);

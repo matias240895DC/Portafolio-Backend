@@ -6,6 +6,7 @@ import { DataService } from '../../services/data.service';
 import { ProjectListComponent } from '../project-list/project-list.component';
 import {
   getProjectDate,
+  getProjectRating,
   getProjectTechNames,
   inferProjectCategory,
   inferProjectStatus,
@@ -64,7 +65,7 @@ export class ProjectGalleryComponent implements OnInit {
 
     return filtered.sort((a, b) => {
       if (this.sortMode === 'popular') return (b.likes || 0) - (a.likes || 0);
-      if (this.sortMode === 'ranking') return (b.ranking || 0) - (a.ranking || 0);
+      if (this.sortMode === 'ranking') return getProjectRating(b) - getProjectRating(a);
       const dateA = getProjectDate(a)?.getTime() || 0;
       const dateB = getProjectDate(b)?.getTime() || 0;
       return dateB - dateA;

@@ -14,6 +14,11 @@ const DATABASE_KEYS = ['mongodb', 'mongoose', 'mongo', 'postgres', 'postgresql',
 const INFRA_KEYS = ['docker', 'kubernetes', 'aws', 'azure', 'gcp', 'nginx', 'linux', 'heroku', 'vercel', 'github actions'];
 const TOOL_KEYS = ['git', 'github', 'gitlab', 'jira', 'figma', 'postman', 'jest', 'cypress', 'swagger', 'vscode', 'nodemailer', 'cloudinary'];
 
+/** Average of visitor ratings, or the admin-set ranking while there are none. */
+export function getProjectRating(project: any): number {
+  return project?.ratingCount ? project.ratingAverage : project?.ranking || 0;
+}
+
 export function getStackIconUrl(stack: any): string {
   if (!stack || typeof stack === 'string') return '';
   return stack.iconLibrary?.url || stack.icon || '';

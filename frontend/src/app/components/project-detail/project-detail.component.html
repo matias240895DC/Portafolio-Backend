@@ -33,8 +33,11 @@
           </div>
 
           <div class="hero-stats">
-            <span>★ {{ project.ranking || 0 }} valoración</span>
-            <button type="button" class="like-btn" [class.liked]="isLiked()" (click)="likeProject()">♥ {{ project.likes || 0 }} likes</button>
+            <span>★ {{ rating }} <ng-container *ngIf="project.ratingCount">({{ project.ratingCount }} {{ project.ratingCount === 1 ? 'valoración' : 'valoraciones' }})</ng-container><ng-container *ngIf="!project.ratingCount">valoración</ng-container></span>
+          </div>
+
+          <div class="hero-like">
+            <app-project-like [project]="project"></app-project-like>
           </div>
 
           <div class="hero-actions">
@@ -115,11 +118,34 @@
 
           <div class="panel" *ngIf="activeTab === 'feedback'">
             <h2>Feedback de expertos</h2>
-            <p class="muted-copy">Las valoraciones del proyecto y estos comentarios son independientes.</p>
+            <p class="muted-copy">La valoración del proyecto es el promedio de las estrellas de cada comentario.</p>
+
+            <div class="rating-summary" *ngIf="project.ratingCount">
+              <strong>{{ rating }}</strong>
+              <span class="stars-display" role="img" [attr.aria-label]="rating + ' de 5 estrellas'">
+                <span *ngFor="let s of stars" [class.filled]="roundedRating >= s" aria-hidden="true">★</span>
+              </span>
+              <span class="muted-copy">{{ project.ratingCount }} {{ project.ratingCount === 1 ? 'valoración' : 'valoraciones' }}</span>
+            </div>
 
             <form class="comment-form" (ngSubmit)="addComment()">
               <input type="text" name="name" [(ngModel)]="newComment.name" placeholder="Tu nombre" maxlength="40" required>
               <textarea name="content" [(ngModel)]="newComment.content" placeholder="Escribí tu comentario..." rows="3" maxlength="500" required></textarea>
+              <div class="rating-field">
+                <span id="rating-label">Tu valoración</span>
+                <div class="stars-input" role="radiogroup" aria-labelledby="rating-label" (mouseleave)="hoverRating = 0">
+                  <button
+                    *ngFor="let s of stars"
+                    type="button"
+                    role="radio"
+                    [attr.aria-checked]="newComment.rating === s"
+                    [attr.aria-label]="s + (s === 1 ? ' estrella' : ' estrellas')"
+                    [class.active]="(hoverRating || newComment.rating) >= s"
+                    (mouseenter)="hoverRating = s"
+                    (click)="setRating(s)">★</button>
+                </div>
+                <span class="muted-copy" *ngIf="newComment.rating">{{ newComment.rating }} de 5</span>
+              </div>
               <button type="submit" class="detail-btn" [disabled]="submittingComment">
                 {{ submittingComment ? 'Publicando...' : 'Publicar comentario' }}
               </button>
@@ -132,6 +158,9 @@
                   <strong>{{ c.name }}</strong>
                   <span>{{ c.createdAt | date:'short' }}</span>
                 </header>
+                <div class="stars-display" *ngIf="c.rating" role="img" [attr.aria-label]="c.rating + ' de 5 estrellas'">
+                  <span *ngFor="let s of stars" [class.filled]="c.rating >= s" aria-hidden="true">★</span>
+                </div>
                 <p>{{ c.content }}</p>
               </article>
               <p *ngIf="comments.length === 0" class="muted-copy">Todavía no hay comentarios.</p>

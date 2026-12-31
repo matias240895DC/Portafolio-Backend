@@ -6,10 +6,12 @@ import { DataService } from '../../services/data.service';
 import { ToastService } from '../../services/toast.service';
 import { ConfigService, SiteConfig } from '../../services/config.service';
 import { TestRunnerModalComponent } from '../test-runner-modal/test-runner-modal.component';
+import { ProjectLikeComponent } from '../project-like/project-like.component';
 import { Subscription } from 'rxjs';
 import {
   formatProjectDateFull,
   getExtraLanguageItems,
+  getProjectRating,
   getProjectStackItems,
   getProjectTechItems,
   groupProjectStack,
@@ -21,7 +23,7 @@ import {
 @Component({
   selector: 'app-project-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TestRunnerModalComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TestRunnerModalComponent, ProjectLikeComponent],
   templateUrl: './project-detail.component.html',
   styleUrls: ['./project-detail.component.css']
 })
@@ -31,7 +33,9 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   loading = true;
   notFound = false;
   activeTab: 'summary' | 'analysis' | 'stack' | 'links' | 'feedback' = 'summary';
-  newComment = { name: '', content: '' };
+  newComment = { name: '', content: '', rating: 0 };
+  readonly stars = [1, 2, 3, 4, 5];
+  hoverRating = 0;
   submittingComment = false;
   commentsLoading = false;
   showTestRunner = false;
@@ -84,30 +88,12 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
   get extraLanguages() { return this.project ? getExtraLanguageItems(this.project) : []; }
   get techs() { return this.project ? getProjectTechItems(this.project) : []; }
   get stackGroups() { return this.project ? groupProjectStack(this.project) : []; }
+  get rating() { return getProjectRating(this.project); }
+  get roundedRating() { return Math.round(this.rating); }
   get publishedAt() { return this.project ? formatProjectDateFull(this.project) : ''; }
 
   setTab(tab: 'summary' | 'analysis' | 'stack' | 'links' | 'feedback') {
     this.activeTab = tab;
-  }
-
-  likeProject() {
-    if (!this.project) return;
-    const key = `liked-project-${this.project._id}`;
-    if (localStorage.getItem(key)) {
-      this.toast.info('Ya registraste un like en este proyecto.');
-      return;
-    }
-    this.dataService.likeProject(this.project._id).subscribe({
-      next: (res) => {
-        this.project.likes = res.likes;
-        localStorage.setItem(key, '1');
-      },
-      error: () => this.toast.error('No se pudo registrar el like')
-    });
-  }
-
-  isLiked(): boolean {
-    return this.project ? !!localStorage.getItem(`liked-project-${this.project._id}`) : false;
   }
 
   loadComments() {
@@ -116,25 +102,44 @@ export class ProjectDetailComponent implements OnInit, OnDestroy {
     this.dataService.getProjectComments(this.project._id).subscribe({
       next: (comments) => {
         this.comments = comments;
+        this.refreshRating();
         this.commentsLoading = false;
       },
       error: () => this.commentsLoading = false
     });
   }
 
+  /** Same calculation as the API, so the average updates right after posting. */
+  private refreshRating() {
+    const ratings = this.comments.map(c => c.rating).filter(r => r >= 1 && r <= 5);
+    const total = ratings.reduce((sum, r) => sum + r, 0);
+    this.project.ratingCount = ratings.length;
+    this.project.ratingAverage = ratings.length ? Math.round((total / ratings.length) * 10) / 10 : null;
+  }
+
+  setRating(rating: number) {
+    this.newComment.rating = rating;
+  }
+
   addComment() {
     if (this.submittingComment || !this.project) return;
     const name = this.newComment.name.trim();
     const content = this.newComment.content.trim();
+    const rating = this.newComment.rating;
     if (name.length < 2 || content.length < 8) {
       this.toast.warning('Completá nombre y un comentario de al menos 8 caracteres.');
       return;
     }
+    if (!rating) {
+      this.toast.warning('Elegí de 1 a 5 estrellas para valorar el proyecto.');
+      return;
+    }
 
     this.submittingComment = true;
-    this.dataService.addProjectComment(this.project._id, { name, content }).subscribe({
+    this.dataService.addProjectComment(this.project._id, { name, content, rating }).subscribe({
       next: () => {
-        this.newComment = { name: '', content: '' };
+        this.newComment = { name: '', content: '', rating: 0 };
+        this.hoverRating = 0;
         this.submittingComment = false;
         this.toast.success('Comentario publicado');
         this.loadComments();

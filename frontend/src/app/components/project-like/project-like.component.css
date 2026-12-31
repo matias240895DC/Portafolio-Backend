@@ -1,0 +1,143 @@
+:host {
+  --like-color: #fb7185;
+  --like-text: #fda4af;
+  --like-soft: rgba(244, 63, 94, 0.12);
+  --like-strong: rgba(244, 63, 94, 0.22);
+  --like-border: rgba(251, 113, 133, 0.5);
+  display: inline-flex;
+  max-width: 100%;
+}
+
+:host-context(body.light-mode) {
+  --like-color: #e11d48;
+  --like-text: #be123c;
+  --like-soft: rgba(225, 29, 72, 0.07);
+  --like-strong: rgba(225, 29, 72, 0.14);
+  --like-border: rgba(225, 29, 72, 0.4);
+}
+
+.like-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.like-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 6px 0 14px;
+  border: 1px solid var(--like-border);
+  border-radius: 999px;
+  background: var(--like-soft);
+  color: var(--like-text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.like-btn:not(.liked):hover,
+.like-btn:not(.liked):focus-visible {
+  background: var(--like-strong);
+  border-color: var(--like-color);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--like-strong);
+}
+
+.like-btn:not(.liked):active {
+  transform: scale(0.97);
+}
+
+.like-btn:focus-visible {
+  outline: 2px solid var(--like-color);
+  outline-offset: 2px;
+}
+
+.like-btn.liked {
+  background: var(--like-strong);
+  border-color: var(--like-color);
+}
+
+.like-btn.sending {
+  opacity: 0.7;
+}
+
+.like-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  fill: transparent;
+  stroke: var(--like-color);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: fill 0.2s ease, transform 0.2s ease;
+}
+
+.like-btn:not(.liked):hover .like-icon,
+.like-btn:not(.liked):focus-visible .like-icon {
+  fill: var(--like-border);
+  transform: scale(1.15);
+}
+
+.like-btn.liked .like-icon {
+  fill: var(--like-color);
+}
+
+.like-btn.pop .like-icon {
+  animation: like-pop 0.45s ease;
+}
+
+.like-count {
+  min-width: 28px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: var(--like-strong);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.like-hint {
+  color: var(--text-dim);
+  font-size: 0.88rem;
+}
+
+.compact .like-btn {
+  min-height: 32px;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  font-size: 0.8rem;
+}
+
+.compact .like-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.compact .like-count {
+  min-width: 24px;
+  padding: 5px 7px;
+}
+
+@keyframes like-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.45); }
+  70% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .like-btn,
+  .like-icon {
+    transition: none;
+  }
+  .like-btn.pop .like-icon {
+    animation: none;
+  }
+}
