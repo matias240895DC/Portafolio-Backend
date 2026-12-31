@@ -23,9 +23,20 @@ async function bootstrap() {
     logger.warn('Uploads directory not found');
   }
 
-  // CORS
+  const configService = app.get(ConfigService);
+
+  // CORS: accepts "https://a.com,https://b.com" or ["https://a.com","https://b.com"]
+  const corsOrigins = (configService.get<string>('CORS_ORIGINS') || '')
+    .split(',')
+    .map((origin) => origin.replace(/[\[\]"'\s]/g, '').replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  if (!corsOrigins.length) {
+    logger.warn('CORS_ORIGINS is empty: cross-origin requests will be blocked');
+  }
+
   app.enableCors({
-    origin: ['https://portafolio-backend-engineer.netlify.app'],
+    origin: corsOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
@@ -50,7 +61,6 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);
 
-  const configService = app.get(ConfigService);
   const port = configService.get<number>('PORT') || 3000;
   const host = configService.get<string>('HOST') || 'localhost';
   const externalUrl = configService.get<string>('RENDER_EXTERNAL_URL');
